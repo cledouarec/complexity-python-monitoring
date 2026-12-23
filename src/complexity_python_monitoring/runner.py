@@ -95,7 +95,7 @@ def analyze_commit(
     )
 
 
-def analyze_repository(
+def analyze_repository(  # ruff: ignore[too-many-parameters, too-many-positional-parameters] - public API, kept positional
     repo: Path,
     store: Store,
     rev: str = "HEAD",

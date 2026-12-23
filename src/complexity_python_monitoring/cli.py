@@ -95,7 +95,7 @@ def main() -> None:
     ),
 )
 @TITLE_OPTION
-def trend(  # ruff: ignore[too-many-arguments] - one parameter per CLI option
+def trend(  # ruff: ignore[too-many-parameters] - one parameter per CLI option
     *,
     repo: Path,
     out: Path,
@@ -161,7 +161,7 @@ def trend(  # ruff: ignore[too-many-arguments] - one parameter per CLI option
 )
 @EXCLUDE_OPTION
 @TITLE_OPTION
-def commit(
+def commit(  # ruff: ignore[too-many-parameters] - one parameter per CLI option
     *,
     repo: Path,
     sha: str,
