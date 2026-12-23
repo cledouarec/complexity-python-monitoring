@@ -6,6 +6,9 @@ Report bugs and feature requests through the
 [issue tracker](https://github.com/cledouarec/complexity-python-monitoring/issues).
 Before opening a new issue, check that it has not already been reported.
 
+Report security vulnerabilities privately, as described in
+[SECURITY.md](SECURITY.md), never in a public issue.
+
 ## Pull requests
 
 - Create a dedicated branch from `main`.
@@ -43,7 +46,16 @@ enforced by [Commitizen](https://commitizen-tools.github.io/commitizen/).
 ### Updating the changelog
 
 The changelog is generated automatically by Commitizen from the commit
-history during the release workflow — do not edit it by hand.
+history — do not edit it by hand.
+
+When commits are pushed on `main`, a GitHub action opens or updates a pull
+request which bumps the version and updates the changelog. Once this pull
+request is merged, the new version is tagged, released on GitHub and
+published on PyPI. The new version depends on the commit types:
+
+- `feat`: minor version
+- `fix`, `perf` and `refactor`: patch version
+- breaking change: major version
 
 ## Developing
 
@@ -52,9 +64,9 @@ history during the release workflow — do not edit it by hand.
 Install [mise](https://mise.jdx.dev/), then from the repository root:
 
 ```bash
-mise install                # installs Python 3.14 and uv
+mise install                # installs Python 3.15 and uv
 uv sync                     # creates .venv and installs all dependencies
-uv run pre-commit install   # installs the git hooks
+uv run pre-commit install   # installs the git hooks, commit message check included
 ```
 
 Run the test suite:
