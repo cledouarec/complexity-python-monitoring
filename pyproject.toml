@@ -1,6 +1,6 @@
 [project]
 name = "complexity-python-monitoring"
-version = "0.1.0"
+version = "0.2.0"
 description = "Track the cognitive complexity (complexipy) of a Git repository across its history"
 authors = [
     { name = "Christophe Le Douarec", email = "ledouarec@gmail.com" },
