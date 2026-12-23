@@ -78,22 +78,19 @@ preview = true
 select = ["ALL"]
 ignore = []
 
-[tool.ruff.lint.pylint]
-max-args = 6
-
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [
+    "implicit-namespace-package",
     "assert",
+    # Expected values are spelled out in the assertions on purpose.
     "magic-value-comparison",
+    # Test names and pytest fixtures are self-describing.
     "D",
     "ANN",
     # conftest drives a real git; subprocess is the point.
     "suspicious-subprocess-import",
     "subprocess-without-shell-equals-true",
 ]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
