@@ -34,7 +34,7 @@ Changelog = "https://github.com/cledouarec/complexity-python-monitoring/blob/mai
 dev = [
     "pre-commit>=4.5",
     "pytest>=9.0",
-    "ruff>=0.16",
+    "ruff>=0.17",
 ]
 
 [build-system]
