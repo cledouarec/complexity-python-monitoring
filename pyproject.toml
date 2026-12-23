@@ -11,6 +11,8 @@ license-files = ["LICENSE"]
 requires-python = ">=3.14"
 classifiers = [
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Operating System :: OS Independent",
 ]
 dependencies = [
@@ -25,6 +27,8 @@ complexity-python-monitoring = "complexity_python_monitoring.cli:main"
 
 [project.urls]
 Repository = "https://github.com/cledouarec/complexity-python-monitoring"
+Issues = "https://github.com/cledouarec/complexity-python-monitoring/issues"
+Changelog = "https://github.com/cledouarec/complexity-python-monitoring/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -43,10 +47,10 @@ module-name = "complexity_python_monitoring"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "0.1.0"
+version_provider = "uv"
+update_changelog_on_bump = true
 version_files = [
     "src/complexity_python_monitoring/__init__.py:__version__",
-    "pyproject.toml:^version",
 ]
 style = [
     ["qmark", "fg:#ff9d00 bold"],

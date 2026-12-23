@@ -1,7 +1,7 @@
 {
   "template": "https://github.com/cledouarec/template-python",
-  "commit": "6ac9cb58ac71a3e3a10faebaf0b78caf8dc89448",
-  "checkout": null,
+  "commit": "1a7aa78cc95b5b46baf971fc73449305f6e2abf7",
+  "checkout": "feat/python-versions-and-security",
   "context": {
     "cookiecutter": {
       "project_name": "Complexity Python Monitoring",
@@ -12,9 +12,10 @@
       "author_email": "ledouarec@gmail.com",
       "github_username": "cledouarec",
       "python_version": "3.14",
+      "python_latest_version": "3.15",
       "cli": "yes",
       "_template": "https://github.com/cledouarec/template-python",
-      "_commit": "6ac9cb58ac71a3e3a10faebaf0b78caf8dc89448"
+      "_commit": "1a7aa78cc95b5b46baf971fc73449305f6e2abf7"
     }
   },
   "directory": null
