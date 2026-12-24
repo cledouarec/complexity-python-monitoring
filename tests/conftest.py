@@ -16,6 +16,16 @@ if TYPE_CHECKING:
 
 
 def git(repo: Path, *args: str, date: str | None = None) -> str:
+    """Run git in ``repo`` with a fixed identity and an isolated home.
+
+    Args:
+        repo: Working tree to run git in.
+        *args: Git subcommand and its arguments.
+        date: Author and committer date, if it must be fixed.
+
+    Returns:
+        The standard output of git, stripped.
+    """
     env = {
         "GIT_AUTHOR_NAME": "Test",
         "GIT_AUTHOR_EMAIL": "test@example.com",
@@ -42,6 +52,17 @@ def commit_files(
     message: str,
     date: str,
 ) -> str:
+    """Write ``files`` into ``repo`` and commit them all.
+
+    Args:
+        repo: Working tree to commit in.
+        files: File contents keyed by path relative to ``repo``.
+        message: Commit message.
+        date: Author and committer date.
+
+    Returns:
+        The SHA of the new commit.
+    """
     for name, content in files.items():
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
