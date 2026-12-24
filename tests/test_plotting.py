@@ -1,7 +1,10 @@
 # Copyright 2026 Christophe Le Douarec
+"""Tests for the trend and commit charts."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from complexity_python_monitoring.plotting import (
     commit_figure,
@@ -11,8 +14,13 @@ from complexity_python_monitoring.plotting import (
 )
 from complexity_python_monitoring.stats import TrendPoint, summarize
 
+if TYPE_CHECKING:
+    from pathlib import Path
 
-def _png(path) -> bool:
+    from matplotlib.axes import Axes
+
+
+def _png(path: Path) -> bool:
     return path.exists() and path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
@@ -26,13 +34,15 @@ def _points() -> list[TrendPoint]:
     ]
 
 
-def test_plot_trend_writes_png(tmp_path):
+def test_plot_trend_writes_png(tmp_path: Path) -> None:
+    """``plot_trend`` writes a PNG file."""
     out = tmp_path / "trend.png"
     plot_trend(_points(), out, title="demo")
     assert _png(out)
 
 
-def test_trend_figure_draws_every_summary_measure():
+def test_trend_figure_draws_every_summary_measure() -> None:
+    """The trend chart has one line per summary measure."""
     fig = trend_figure(_points(), title="demo")
     assert len(fig.axes) == 1
     labels = {t.get_text() for t in fig.axes[0].get_legend().get_texts()}
@@ -40,18 +50,20 @@ def test_trend_figure_draws_every_summary_measure():
     assert expected <= labels
 
 
-def test_trend_figure_ceiling_covers_max():
+def test_trend_figure_ceiling_covers_max() -> None:
+    """The trend chart is tall enough to show the maximum."""
     points = _points()
     fig = trend_figure(points, title="demo")
     top = max(p.summary.max for p in points)
     assert fig.axes[0].get_ylim()[1] >= top
 
 
-def _legend_labels(ax) -> set[str]:
+def _legend_labels(ax: Axes) -> set[str]:
     return {t.get_text() for t in ax.get_legend().get_texts()}
 
 
-def test_trend_figure_without_max_drops_the_max_line():
+def test_trend_figure_without_max_drops_the_max_line() -> None:
+    """Without the maximum, every other measure is still drawn."""
     fig = trend_figure(_points(), title="demo", with_max=False)
     assert len(fig.axes) == 1
     labels = _legend_labels(fig.axes[0])
@@ -59,7 +71,8 @@ def test_trend_figure_without_max_drops_the_max_line():
     assert {"Min", "1st decile", "Median", "Mean", "9th decile"} <= labels
 
 
-def test_trend_figure_without_max_zooms_below_max():
+def test_trend_figure_without_max_zooms_below_max() -> None:
+    """Without the maximum, the chart zooms in on the 9th decile."""
     points = _points()
     fig = trend_figure(points, title="demo", with_max=False)
     top = max(p.summary.max for p in points)
@@ -68,19 +81,22 @@ def test_trend_figure_without_max_zooms_below_max():
     assert p90 <= upper < top
 
 
-def test_plot_trend_without_max_writes_png(tmp_path):
+def test_plot_trend_without_max_writes_png(tmp_path: Path) -> None:
+    """``plot_trend`` without the maximum writes a PNG file."""
     out = tmp_path / "trend.png"
     plot_trend(_points(), out, title="demo", with_max=False)
     assert _png(out)
 
 
-def test_plot_commit_writes_png(tmp_path):
+def test_plot_commit_writes_png(tmp_path: Path) -> None:
+    """``plot_commit`` writes a PNG file."""
     out = tmp_path / "commit.png"
     plot_commit([0, 0, 1, 2, 2, 3, 6, 15], out, title="abc1234 — demo")
     assert _png(out)
 
 
-def test_commit_figure_marks_mean_and_p90():
+def test_commit_figure_marks_mean_and_p90() -> None:
+    """The commit chart marks the mean and the 9th decile."""
     fig = commit_figure([0, 0, 1, 2, 2, 3, 6, 15])
     labels = {t.get_text().strip() for t in fig.axes[0].texts}
     assert labels == {"mean 3.6", "P90 9"}
