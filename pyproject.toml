@@ -86,9 +86,6 @@ convention = "google"
     "assert",
     # Expected values are spelled out in the assertions on purpose.
     "magic-value-comparison",
-    # Test names and pytest fixtures are self-describing.
-    "D",
-    "ANN",
     # conftest drives a real git; subprocess is the point.
     "suspicious-subprocess-import",
     "subprocess-without-shell-equals-true",
