@@ -1,7 +1,10 @@
 # Copyright 2026 Christophe Le Douarec
+"""Tests for the analysis of commits and repositories."""
+
 from __future__ import annotations
 
 from contextlib import nullcontext
+from typing import TYPE_CHECKING
 
 from complexity_python_monitoring import analyzer
 from complexity_python_monitoring.git import show_commit
@@ -12,8 +15,20 @@ from complexity_python_monitoring.runner import (
 )
 from complexity_python_monitoring.store import Store
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
 
-def test_analyze_repository_records_every_commit(sample_repo, tmp_path):
+    import pytest
+
+    from complexity_python_monitoring.git import Commit
+
+
+def test_analyze_repository_records_every_commit(
+    sample_repo: tuple[Path, list[str]],
+    tmp_path: Path,
+) -> None:
+    """Every commit is recorded with its complexities and unparsable files."""
     repo, shas = sample_repo
     with Store.open(tmp_path / "db.sqlite") as store:
         report = analyze_repository(repo, store)
@@ -26,11 +41,16 @@ def test_analyze_repository_records_every_commit(sample_repo, tmp_path):
         assert store.unparsable_files(shas[2]) == ["tests/bad.py"]
 
 
-def test_analyze_repository_is_incremental(sample_repo, tmp_path, monkeypatch):
+def test_analyze_repository_is_incremental(
+    sample_repo: tuple[Path, list[str]],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A second run neither re-walks known commits nor re-parses blobs."""
     repo, _ = sample_repo
     with Store.open(tmp_path / "db.sqlite") as store:
         analyze_repository(repo, store)
-        calls = []
+        calls: list[str] = []
         monkeypatch.setattr(
             analyzer,
             "analyze_source",
@@ -42,9 +62,10 @@ def test_analyze_repository_is_incremental(sample_repo, tmp_path, monkeypatch):
 
 
 def test_analyze_repository_respects_max_commits_and_exclude(
-    sample_repo,
-    tmp_path,
-):
+    sample_repo: tuple[Path, list[str]],
+    tmp_path: Path,
+) -> None:
+    """Only the last ``max_commits`` are walked and excluded paths skipped."""
     repo, shas = sample_repo
     with Store.open(tmp_path / "db.sqlite") as store:
         report = analyze_repository(
@@ -60,13 +81,14 @@ def test_analyze_repository_respects_max_commits_and_exclude(
 
 
 def test_analyze_repository_hands_walked_commits_to_progress(
-    sample_repo,
-    tmp_path,
-):
+    sample_repo: tuple[Path, list[str]],
+    tmp_path: Path,
+) -> None:
+    """The progress wrapper receives exactly the commits to analyse."""
     repo, shas = sample_repo
-    seen = []
+    seen: list[str] = []
 
-    def spy(commits):
+    def spy(commits: Sequence[Commit]) -> nullcontext[Sequence[Commit]]:
         seen.extend(c.sha for c in commits)
         return nullcontext(commits)
 
@@ -76,9 +98,10 @@ def test_analyze_repository_hands_walked_commits_to_progress(
 
 
 def test_trend_points_summarise_commits_with_functions_in_order(
-    sample_repo,
-    tmp_path,
-):
+    sample_repo: tuple[Path, list[str]],
+    tmp_path: Path,
+) -> None:
+    """Trend points summarise each commit, oldest first."""
     repo, _ = sample_repo
     with Store.open(tmp_path / "db.sqlite") as store:
         analyze_repository(repo, store)
@@ -88,7 +111,10 @@ def test_trend_points_summarise_commits_with_functions_in_order(
     assert points[0].date < points[1].date < points[2].date
 
 
-def test_analyze_commit_records_only_that_commit(sample_repo):
+def test_analyze_commit_records_only_that_commit(
+    sample_repo: tuple[Path, list[str]],
+) -> None:
+    """Analysing one commit records that commit only."""
     repo, shas = sample_repo
     with Store.open(":memory:") as store:
         report = analyze_commit(repo, store, show_commit(repo, shas[2]))
@@ -100,7 +126,10 @@ def test_analyze_commit_records_only_that_commit(sample_repo):
         assert store.unparsable_files(shas[2]) == ["tests/bad.py"]
 
 
-def test_analyze_commit_honours_exclude(sample_repo):
+def test_analyze_commit_honours_exclude(
+    sample_repo: tuple[Path, list[str]],
+) -> None:
+    """Excluded paths are skipped when analysing one commit."""
     repo, shas = sample_repo
     with Store.open(":memory:") as store:
         analyze_commit(
